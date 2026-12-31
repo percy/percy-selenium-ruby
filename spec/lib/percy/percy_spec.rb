@@ -27,7 +27,32 @@ RSpec.describe Percy, type: :feature do
         .to_return(status: 200, body: '', headers: {'x-percy-core-version': '0.1.0'})
 
       expect { Percy.snapshot(page, 'Name') }
-        .to output("#{Percy::LABEL} Unsupported Percy CLI version, 0.1.0\n").to_stdout
+        .to output(
+          "#{Percy::LABEL} Unsupported Percy CLI version, 0.1.0." \
+          ' This SDK supports Percy CLI 1.x and 2.x.' \
+          " Update the Percy SDK or CLI. Snapshots are disabled.\n",
+        ).to_stdout
+    end
+
+    ['1.33.2', '2.0.0', '2.0.0-beta.1'].each do |version|
+      it "is enabled when the CLI version is #{version}" do
+        stub_request(:get, "#{Percy::PERCY_SERVER_ADDRESS}/percy/healthcheck")
+          .to_return(status: 200, body: '{"success":true}',
+                     headers: {'x-percy-core-version': version},)
+
+        expect(Percy.percy_enabled?).to be(true)
+      end
+    end
+
+    ['3.0.0', '10.0.0', '20.0.0', 'unknown', ''].each do |version|
+      it "is disabled when the CLI version is #{version.inspect}" do
+        stub_request(:get, "#{Percy::PERCY_SERVER_ADDRESS}/percy/healthcheck")
+          .to_return(status: 200, body: '{"success":true}',
+                     headers: {'x-percy-core-version': version},)
+
+        expect { expect(Percy.percy_enabled?).to be(false) }
+          .to output(/Unsupported Percy CLI version, #{version}\. /).to_stdout
+      end
     end
 
     it 'disables when healthcheck version is missing' do
