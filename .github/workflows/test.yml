@@ -40,3 +40,7 @@ jobs:
           restore-keys: v1/${{ runner.os }}/node-${{ matrix.node }}/
       - run: yarn
       - run: npx percy exec --testing -- bundle exec rspec
+        env:
+          # The runner sets CHROME_BIN, which makes spec_helper use Chrome. Capybara 3.36,
+          # the newest for Ruby 2.6, can't reset sessions on Chrome 159, so use Firefox.
+          CHROME_BIN: ''
