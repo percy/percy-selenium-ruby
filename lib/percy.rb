@@ -460,7 +460,7 @@ module Percy
         return false
       end
 
-      unless ['1', '2'].include?(version.split('.')[0])
+      unless %w[1 2].include?(version.split('.')[0])
         log("Unsupported Percy CLI version, #{version}. " \
             'This SDK supports Percy CLI 1.x and 2.x. ' \
             'Update the Percy SDK or CLI. Snapshots are disabled.')
